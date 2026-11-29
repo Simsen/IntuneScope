@@ -35,7 +35,7 @@ Settings catalog & endpoint security · Device configuration · Compliance · Ap
 | **Nested groups** | Group lookup includes what a group inherits from its parent groups. |
 | **Your own tenant** | Multi-tenant Microsoft Entra sign-in with delegated permissions. |
 | **Read-only by default** | Explorer can't change anything. Write access lives in a **separate** Editor app registration that your tenant can approve, restrict or skip. |
-| **No backend** | Your browser talks directly to Microsoft Graph. Data is held in memory only and discarded when you close the tab. No analytics or telemetry. |
+| **No backend** | Your browser talks directly to Microsoft Graph. Data is held in memory only and discarded when you close the tab. Only anonymous page visits are counted. |
 | **Open source** | Review the code, report issues or self-host. |
 
 ## Two modes, two app registrations
@@ -64,6 +64,8 @@ You can restrict Editor further with *Assignment required* on its enterprise app
 **Editor** requests the same, except `DeviceManagementConfiguration.ReadWrite.All` replaces the read-only configuration permission.
 
 The app uses **MSAL.js with authorization code + PKCE** and no client secret. All permissions need admin consent.
+
+intunescope.app counts page visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your tenant. The Content-Security-Policy allows only Microsoft sign-in, Microsoft Graph and the Cloudflare beacon.
 
 > [!NOTE]
 > Delegated permissions never exceed the signed-in user's own rights: **Intune RBAC and scope tags still apply.** If your role can't see an object, IntuneScope can't either, and every lookup says which workloads were and weren't searched.
@@ -129,6 +131,8 @@ npm run dev                  # http://localhost:5173
 1. In your fork: **Settings → Pages → Source: GitHub Actions**.
 2. Set repository **variables** `VITE_CLIENT_ID`, optionally `VITE_EDITOR_CLIENT_ID`, and `PAGES_DOMAIN` for a custom domain.
 3. Every push to `main` deploys. The site ships with a strict Content-Security-Policy.
+
+The Cloudflare Web Analytics snippet is only added when GitHub Actions builds `Simsen/IntuneScope`, so forks and local builds don't report to it.
 
 ## Development
 
