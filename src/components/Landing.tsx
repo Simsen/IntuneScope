@@ -171,7 +171,8 @@ export function Landing({
               <ul>
                 <li>No backend. The app is static files; your browser talks directly to Microsoft.</li>
                 <li>Tenant data is held in memory only and is gone when you close the tab.</li>
-                <li>No analytics, no telemetry, no secrets. Open source (MIT).</li>
+                <li>Page visits are counted with Cloudflare Web Analytics, without cookies. Tenant data and tokens never go to Cloudflare.</li>
+                <li>No secrets. Open source (MIT).</li>
               </ul>
             </div>
           </details>
