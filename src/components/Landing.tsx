@@ -43,7 +43,7 @@ export function Landing({
         </div>
       </header>
 
-      <div className="landing">
+      <main className="landing">
         <section className="hero">
           <h1 className="hero-title">Every Intune Assignment. One Clear View.</h1>
           <p className="lead">
@@ -193,7 +193,7 @@ export function Landing({
             </div>
           </details>
         </section>
-      </div>
+      </main>
     </div>
   );
 }
