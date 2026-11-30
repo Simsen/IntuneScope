@@ -44,8 +44,8 @@ function pca(mode: Mode): PublicClientApplication {
         redirectUri: REDIRECT_URI,
         postLogoutRedirectUri: REDIRECT_URI,
       },
-      // Editor tokens can write: keep them to this tab only.
-      cache: { cacheLocation: mode === "editor" ? "sessionStorage" : "localStorage" },
+      // sessionStorage: tokens live only as long as the tab, never shared across tabs or kept after closing it.
+      cache: { cacheLocation: "sessionStorage" },
     });
     instances.set(mode, p);
   }

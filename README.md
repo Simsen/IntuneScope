@@ -63,7 +63,7 @@ You can restrict Editor further with *Assignment required* on its enterprise app
 
 **Editor** requests the same, except `DeviceManagementConfiguration.ReadWrite.All` replaces the read-only configuration permission.
 
-The app uses **MSAL.js with authorization code + PKCE** and no client secret. All permissions need admin consent.
+The app uses **MSAL.js with authorization code + PKCE** and no client secret. All permissions need admin consent. Tokens are cached in the browser tab's `sessionStorage`, so they are gone when you close the tab.
 
 intunescope.app counts page visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your tenant. The Content-Security-Policy allows only Microsoft sign-in, Microsoft Graph and the Cloudflare beacon.
 
