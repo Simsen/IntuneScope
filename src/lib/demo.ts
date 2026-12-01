@@ -105,6 +105,7 @@ function demoObjects(): IntuneObject[] {
     obj(sc, "MAC - Restrictions", "macOS", "Settings catalog", true, []),
     obj(sc, "iOS - Restrictions", "ios", "Settings catalog", true, [allDevices("iOS-Corporate"), exc("SG-IOS-EXEC")]),
     obj(sc, "WIN - Legacy proxy settings", "windows", "Settings catalog", true, [inc(DELETED_A)]),
+    obj(sc, "WIN - Autopilot device preparation", "windows", "Enrollment configuration", false, [inc("SG-WIN-PROD")]),
     // Device configuration
     obj(dc, "WIN - Update ring Pilot", "windows", "Device configuration · Update ring", true, [inc("SG-WIN-PILOT")]),
     obj(dc, "WIN - Update ring Broad", "windows", "Device configuration · Update ring", true, [allDevices("WIN-Corporate"), exc("SG-WIN-PILOT")]),
