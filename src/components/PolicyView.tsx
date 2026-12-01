@@ -1,10 +1,14 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { IntuneObject, Inventory, PlatformKey, WorkloadId } from "../lib/model";
 import { PLATFORM_LABEL } from "../lib/model";
 import { isOrphaned } from "../lib/query";
 import { AssignmentChip, Completeness, FilterChip, SelectionBar, Writable, type LookupTarget } from "./Shared";
 
 type StateFilter = "any" | "unassigned" | "orphaned" | "filtered";
+/** Type filter: a workload, or the Enrollment configuration subset of Settings catalog (Autopilot device preparation). */
+const ENROLLMENT = "enrollmentConfiguration";
+const ENROLLMENT_LABEL = "Enrollment configuration";
+type TypeFilter = WorkloadId | "all" | typeof ENROLLMENT;
 const PAGE = 200;
 
 export function PolicyView({
@@ -22,7 +26,7 @@ export function PolicyView({
 }) {
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState<PlatformKey | "all">("all");
-  const [workload, setWorkload] = useState<WorkloadId | "all">("all");
+  const [workload, setWorkload] = useState<TypeFilter>("all");
   const [state, setState] = useState<StateFilter>("any");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(PAGE);
@@ -33,12 +37,14 @@ export function PolicyView({
     for (const s of inv.status) if (s.state === "done" && s.id !== "filters" && s.id !== "groups") m.set(s.id as WorkloadId, s.label);
     return [...m];
   }, [inv]);
+  const hasEnrollment = useMemo(() => inv.objects.some((o) => o.typeLabel === ENROLLMENT_LABEL), [inv]);
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return inv.objects.filter((o) => {
       if (platform !== "all" && o.platform !== platform) return false;
-      if (workload !== "all" && o.workload !== workload) return false;
+      if (workload === ENROLLMENT && o.typeLabel !== ENROLLMENT_LABEL) return false;
+      if (workload !== "all" && workload !== ENROLLMENT && o.workload !== workload) return false;
       if (state === "unassigned" && o.assignments.length) return false;
       if (state === "orphaned" && !o.assignments.some((a) => isOrphaned(a, inv))) return false;
       if (state === "filtered" && !o.assignments.some((a) => a.filterId)) return false;
@@ -55,7 +61,7 @@ export function PolicyView({
 
   const scope = [
     platform !== "all" ? PLATFORM_LABEL[platform] : "All platforms",
-    workload !== "all" ? workloads.find(([id]) => id === workload)?.[1] : "all types",
+    workload === ENROLLMENT ? ENROLLMENT_LABEL : workload !== "all" ? workloads.find(([id]) => id === workload)?.[1] : "all types",
     state !== "any" ? state : "",
     q ? `search "${q}"` : "",
   ]
@@ -119,12 +125,14 @@ export function PolicyView({
         </label>
         <label className="field">
           Type
-          <select value={workload} onChange={(e) => setWorkload(e.target.value as WorkloadId | "all")}>
+          <select value={workload} onChange={(e) => setWorkload(e.target.value as TypeFilter)}>
             <option value="all">All types</option>
             {workloads.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
+              <Fragment key={id}>
+                <option value={id}>{label}</option>
+                {/* Autopilot device preparation lives in the Settings catalog collection; offer it on its own. */}
+                {id === "configurationPolicies" && hasEnrollment && <option value={ENROLLMENT}>{"\u00a0\u00a0\u21b3 "}{ENROLLMENT_LABEL}</option>}
+              </Fragment>
             ))}
           </select>
         </label>
